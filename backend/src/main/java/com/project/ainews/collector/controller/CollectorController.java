@@ -1,7 +1,7 @@
 package com.project.ainews.collector.controller;
 
 import com.project.ainews.collector.dto.NewsDto;
-import com.project.ainews.collector.service.OpenAiCollectorService;
+import com.project.ainews.collector.service.NewsCollectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,13 +12,11 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CollectorController {
 
-    private final OpenAiCollectorService openAiCollectorService;
+    private final NewsCollectService newsCollectService;
 
     @GetMapping("/news")
     public List<NewsDto> getNews() {
-
-        return openAiCollectorService.getNews();
-
+        return newsCollectService.collectAll();
     }
 
 }

@@ -6,18 +6,20 @@ import com.rometools.rome.feed.synd.SyndFeed;
 import com.rometools.rome.io.SyndFeedInput;
 import com.rometools.rome.io.XmlReader;
 import org.springframework.stereotype.Service;
+import com.project.ainews.collector.collector.NewsCollector;
 
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class OpenAiCollectorService {
+public class OpenAiCollectorService implements NewsCollector {
 
     private static final String RSS_URL =
             "https://openai.com/news/rss.xml";
 
-    public List<NewsDto> getNews() {
+    @Override
+    public List<NewsDto> collect() {
 
         List<NewsDto> newsList = new ArrayList<>();
 
@@ -31,6 +33,7 @@ public class OpenAiCollectorService {
 
                 newsList.add(
                         NewsDto.builder()
+                                .source("OpenAI")
                                 .title(entry.getTitle())
                                 .link(entry.getLink())
                                 .description(

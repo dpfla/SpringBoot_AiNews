@@ -13,6 +13,9 @@ import lombok.Setter;
 @AllArgsConstructor
 public class NewsDto {
 
+    //출처
+    private String source;
+
     private String title;
 
     private String link;
