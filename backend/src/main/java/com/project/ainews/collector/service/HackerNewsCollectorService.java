@@ -12,12 +12,15 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 
 @Service
 @RequiredArgsConstructor
 public class HackerNewsCollectorService implements NewsCollector {
 
     private final RestClient restClient;
+    private final ExecutorService executorService;
 
     @Override
     public List<NewsDto> collect() {
@@ -27,34 +30,41 @@ public class HackerNewsCollectorService implements NewsCollector {
                 .retrieve()
                 .body(Long[].class);
 
-        List<NewsDto> newsList = new ArrayList<>();
+        List<CompletableFuture<NewsDto>> futures = new ArrayList<>();
 
-        for(int i=0;i<10;i++){
+        for (int i = 0; i < 10; i++) {
 
-            HackerNewsItemDto item =
-                    restClient.get()
-                            .uri("https://hacker-news.firebaseio.com/v0/item/" + ids[i] + ".json")
+            Long id = ids[i];
+
+            futures.add(
+                CompletableFuture.supplyAsync(() -> {
+
+                    HackerNewsItemDto item =
+                        restClient.get()
+                            .uri("https://hacker-news.firebaseio.com/v0/item/" + id + ".json")
                             .retrieve()
                             .body(HackerNewsItemDto.class);
 
-            newsList.add(
+                    return NewsDto.builder()
+                        .source("Hacker News")
+                        .title(item.getTitle())
+                        .link(item.getUrl())
+                        .description("")
+                        .publishedAt(
+                                Instant.ofEpochSecond(item.getTime()).toString()
+                        )
+                        .build();
 
-                    NewsDto.builder()
-                            .source("Hacker News")
-                            .title(item.getTitle())
-                            .link(item.getUrl())
-                            .description("")
-                            .publishedAt(
-                                    Instant.ofEpochSecond(item.getTime())
-                                            .toString()
-                            )
-                            .build()
+                }, executorService)
 
             );
-
         }
 
-        return newsList;
+        List<NewsDto> result = futures.stream()
+                .map(CompletableFuture::join)
+                .toList();
+
+        return result;
     }
 
 }
